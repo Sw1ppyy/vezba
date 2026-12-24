@@ -1,0 +1,55 @@
+﻿@page "/add"
+@rendermode InteractiveServer
+@inject ReservationService ReservationService
+@inject NavigationManager Navigation
+
+<PageTitle>Nova rezervacija</PageTitle>
+
+<h1>Nova rezervacija</h1>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div style="max-width: 400px">
+    <label class="form-label">Gost</label>
+    <input class="form-control mb-2" maxlength="100" @bind="form.Guest" />
+    <label class="form-label">Tip sobe</label>
+    <input class="form-control mb-2" maxlength="50" @bind="form.RoomType" />
+    <label class="form-label">Datum dolaska</label>
+    <input class="form-control mb-2" type="date" @bind="form.CheckIn" />
+    <label class="form-label">Broj noćenja</label>
+    <input class="form-control mb-2" type="number" @bind="form.Nights" />
+    <label class="form-label">Cena po noćenju (din)</label>
+    <input class="form-control mb-2" type="number" step="0.01" @bind="form.PricePerNight" />
+
+    <p>Ukupno: <strong>@ReservationService.CalculateTotal(form).ToString("#,0.##") din</strong></p>
+
+    <button class="btn btn-primary mt-2" @onclick="Save">Sačuvaj</button>
+    <a class="btn btn-link mt-2" href="">Nazad</a>
+</div>
+
+@code {
+    private Reservation form = new Reservation { CheckIn = DateTime.Today, Nights = 1 };
+    private string? errorMessage;
+
+    private void Save()
+    {
+        try
+        {
+            ReservationService.Add(form);
+        }
+        catch (ArgumentException ex)
+        {
+            errorMessage = ex.Message;      // poruka iz BusinessLayer-a
+            return;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Greška pri upisu: " + ex.Message;
+            return;
+        }
+        Navigation.NavigateTo("/");         // nazad na tabelu
+    }
+}

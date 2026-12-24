@@ -1,0 +1,63 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject ReservationService ReservationService
+
+<PageTitle>HotelHub</PageTitle>
+
+<h1>Rezervacije</h1>
+
+<a class="btn btn-primary mb-3" href="add">+ Nova rezervacija</a>
+
+<table class="table table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Gost</th>
+            <th>Tip sobe</th>
+            <th>Datum dolaska</th>
+            <th>Noćenja</th>
+            <th>Cena po noćenju</th>
+            <th>Ukupno</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (Reservation r in reservations)
+        {
+            <tr>
+                <td>@r.Guest</td>
+                <td>@r.RoomType</td>
+                <td>@r.CheckIn.ToString("dd.MM.yyyy.")</td>
+                <td>@r.Nights</td>
+                <td>@(r.PricePerNight.ToString("#,0.##") + " din")</td>
+                <td><strong>@ReservationService.CalculateTotal(r).ToString("#,0.##") din</strong></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger"
+                            @onclick="() => Delete(r.IdReservation)">Obriši</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<p class="text-muted">Ukupno rezervacija: @reservations.Count</p>
+<p class="fs-5">Ukupan prihod: <strong>@ReservationService.CalculateRevenue(reservations).ToString("#,0.##") din</strong></p>
+
+@code {
+    private List<Reservation> reservations = new List<Reservation>();
+
+    protected override void OnInitialized()
+    {
+        Load();
+    }
+
+    private void Load()
+    {
+        reservations = ReservationService.GetAll();
+    }
+
+    private void Delete(int id)
+    {
+        ReservationService.Delete(id);
+        Load();     // ponovo učitaj tabelu
+    }
+}
