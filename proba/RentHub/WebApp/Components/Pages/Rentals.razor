@@ -1,0 +1,63 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject RentalService RentalService
+
+<PageTitle>RentHub</PageTitle>
+
+<h1>Iznajmljivanja</h1>
+
+<a class="btn btn-primary mb-3" href="add">+ Novo iznajmljivanje</a>
+
+<table class="table table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Kupac</th>
+            <th>Automobil</th>
+            <th>Datum</th>
+            <th>Dana</th>
+            <th>Cena po danu</th>
+            <th>Ukupno</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (Rental r in rentals)
+        {
+            <tr>
+                <td>@r.Customer</td>
+                <td>@r.CarModel</td>
+                <td>@r.StartDate.ToString("dd.MM.yyyy.")</td>
+                <td>@r.Days</td>
+                <td>@(r.PricePerDay.ToString("#,0.##") + " din")</td>
+                <td><strong>@RentalService.CalculateTotal(r).ToString("#,0.##") din</strong></td>
+                <td>
+                    <button class="btn btn-sm btn-outline-danger"
+                            @onclick="() => Delete(r.IdRental)">Obriši</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<p class="text-muted">Ukupno zapisa: @rentals.Count</p>
+<p class="fs-5">Ukupan prihod: <strong>@RentalService.CalculateRevenue(rentals).ToString("#,0.##") din</strong></p>
+
+@code {
+    private List<Rental> rentals = new List<Rental>();
+
+    protected override void OnInitialized()
+    {
+        Load();
+    }
+
+    private void Load()
+    {
+        rentals = RentalService.GetAll();
+    }
+
+    private void Delete(int id)
+    {
+        RentalService.Delete(id);
+        Load();     // ponovo učitaj tabelu
+    }
+}

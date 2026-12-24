@@ -1,0 +1,55 @@
+﻿@page "/add"
+@rendermode InteractiveServer
+@inject RentalService RentalService
+@inject NavigationManager Navigation
+
+<PageTitle>Novo iznajmljivanje</PageTitle>
+
+<h1>Novo iznajmljivanje</h1>
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<div style="max-width: 400px">
+    <label class="form-label">Kupac</label>
+    <input class="form-control mb-2" maxlength="100" @bind="form.Customer" />
+    <label class="form-label">Automobil</label>
+    <input class="form-control mb-2" maxlength="50" @bind="form.CarModel" />
+    <label class="form-label">Datum</label>
+    <input class="form-control mb-2" type="date" @bind="form.StartDate" />
+    <label class="form-label">Broj dana</label>
+    <input class="form-control mb-2" type="number" @bind="form.Days" />
+    <label class="form-label">Cena po danu (din)</label>
+    <input class="form-control mb-2" type="number" step="0.01" @bind="form.PricePerDay" />
+
+    <p>Ukupno: <strong>@RentalService.CalculateTotal(form).ToString("#,0.##") din</strong></p>
+
+    <button class="btn btn-primary mt-2" @onclick="Save">Sačuvaj</button>
+    <a class="btn btn-link mt-2" href="">Nazad</a>
+</div>
+
+@code {
+    private Rental form = new Rental { StartDate = DateTime.Today, Days = 1 };
+    private string? errorMessage;
+
+    private void Save()
+    {
+        try
+        {
+            RentalService.Add(form);
+        }
+        catch (ArgumentException ex)
+        {
+            errorMessage = ex.Message;      // poruka iz BusinessLayer-a
+            return;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Greška pri upisu: " + ex.Message;
+            return;
+        }
+        Navigation.NavigateTo("/");         // nazad na tabelu
+    }
+}
